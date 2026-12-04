@@ -7,6 +7,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import threading
 import time
 import urllib.error
@@ -166,37 +167,105 @@ def list_encoders(ffmpeg: str) -> list[str]:
     return list(ffmpeg_info(ffmpeg)["encoders"])
 
 
-def _ytdlp_version() -> Optional[str]:
-    """yt-dlp's version without importing it (the import alone costs ~0.2 s of CPU)."""
+def _ytdlp_install_command() -> str:
+    if getattr(sys, "frozen", False):
+        return "Rebuild or reinstall the packaged UMS application with yt-dlp included; pip cannot install into a packaged executable."
+    return f'"{sys.executable}" -m pip install -U "yt-dlp[default]"'
+
+
+def _ytdlp_runtime_status() -> dict:
+    """Distinguish the importable Python package from a standalone yt-dlp command.
+
+    UMS calls yt_dlp.YoutubeDL directly, so finding yt-dlp.exe on PATH alone is
+    not enough to run downloads. This check also gives users the exact
+    interpreter command needed to repair a mismatched Python environment.
+    """
     try:
-        from importlib.metadata import PackageNotFoundError, version
-        try:
-            return version("yt-dlp")
-        except PackageNotFoundError:
-            pass
-    except ImportError:
-        pass
-    try:  # frozen builds without dist-info metadata
         import yt_dlp
-        return getattr(yt_dlp, "__version__", "installed")
-    except ImportError:
-        return None
+    except Exception as import_error:
+        module_error = str(import_error).strip() or type(import_error).__name__
+    else:
+        cli_path = shutil.which("yt-dlp") or shutil.which("yt-dlp.exe") or ""
+        return {
+            "display": str(getattr(yt_dlp, "__version__", "") or "installed"),
+            "module_available": True,
+            "cli_available": bool(cli_path),
+            "cli_path": cli_path,
+            "note": "",
+        }
+
+    cli_path = shutil.which("yt-dlp") or shutil.which("yt-dlp.exe") or ""
+    if cli_path:
+        cli_version = ""
+        try:
+            completed = subprocess.run(
+                [cli_path, "--version"],
+                check=False,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=5,
+                **_NO_WINDOW,
+            )
+            if completed.returncode == 0:
+                cli_version = (completed.stdout or completed.stderr).strip().splitlines()[0]
+        except (OSError, subprocess.SubprocessError, IndexError):
+            pass
+        label = f"CLI only ({cli_version})" if cli_version else "CLI found"
+        note = (
+            f"Windows can run yt-dlp at {cli_path}, but UMS cannot import the Python package. "
+            f"Install it into this app's Python environment with: "
+            + _ytdlp_install_command()
+        )
+        return {
+            "display": label + " · Python package missing",
+            "module_available": False,
+            "cli_available": True,
+            "cli_path": cli_path,
+            "note": note,
+            "import_error": module_error,
+        }
+
+    note = (
+        f"yt-dlp is not importable by this app and no yt-dlp command was found on PATH. "
+        f"Install it into this app's Python environment with: "
+        + _ytdlp_install_command()
+    )
+    return {
+        "display": "Missing",
+        "module_available": False,
+        "cli_available": False,
+        "cli_path": "",
+        "note": note,
+        "import_error": module_error,
+    }
+
+
+def _ytdlp_version() -> Optional[str]:
+    """Compatibility wrapper returning a displayable yt-dlp runtime status."""
+    info = _ytdlp_runtime_status()
+    return info["display"] if info["module_available"] or info["cli_available"] else None
 
 
 def tool_status(ffmpeg_path: Optional[str] = None, ffprobe_path: Optional[str] = None,
                 refresh: bool = False) -> dict:
-    ytdlp_version = _ytdlp_version()
+    ytdlp = _ytdlp_runtime_status()
     ffmpeg = _which("ffmpeg", ffmpeg_path)
     ffprobe = _which("ffprobe", ffprobe_path)
     info = ffmpeg_info(ffmpeg, refresh) if ffmpeg else {"version": None, "encoders": []}
     return {
-        "yt_dlp": ytdlp_version,
+        "yt_dlp": ytdlp["display"],
+        "yt_dlp_module_available": ytdlp["module_available"],
+        "yt_dlp_cli_available": ytdlp["cli_available"],
+        "yt_dlp_cli_path": ytdlp["cli_path"],
+        "yt_dlp_note": ytdlp["note"],
+        "python_executable": sys.executable,
         "ffmpeg": ffmpeg,
         "ffprobe": ffprobe,
         "ffmpeg_version": info["version"],
         "encoders": list(info["encoders"]),
     }
-
 
 def _thumbnail_candidates(info: dict) -> list[str]:
     """Return unique thumbnail URLs, preferring larger advertised images."""
@@ -275,7 +344,10 @@ def analyze_url(url: str, cancel_event: Optional[threading.Event] = None, settin
     try:
         import yt_dlp
     except ImportError as exc:
-        raise MediaError("yt-dlp is missing. Run the installer script or: pip install -r requirements.txt") from exc
+        raise MediaError(
+            f"UMS cannot import the yt-dlp Python package using {sys.executable}. "
+            f"Install it into this environment with: {_ytdlp_install_command()}"
+        ) from exc
     if cancel_event and cancel_event.is_set():
         raise CancelledError("Analysis cancelled.")
     opts = {
@@ -1142,7 +1214,10 @@ def download_and_process(url: str, output_dir: str, options: dict, job_id: str,
     try:
         import yt_dlp
     except ImportError as exc:
-        raise MediaError("yt-dlp is missing. Run the installer script or: pip install -r requirements.txt") from exc
+        raise MediaError(
+            f"UMS cannot import the yt-dlp Python package using {sys.executable}. "
+            f"Install it into this environment with: {_ytdlp_install_command()}"
+        ) from exc
     work_dir = APP_DIR / "work" / job_id
     if work_dir.exists():
         shutil.rmtree(work_dir, ignore_errors=True)
