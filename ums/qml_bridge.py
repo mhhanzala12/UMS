@@ -60,8 +60,8 @@ def _pending_service_rows() -> list[dict]:
 
 
 def _health_failure(exc: Exception) -> dict:
-    message = str(exc or "").replace("\\n", " ").strip()
-    match = re.search(r"HTTP Error (\\d+)|HTTP (\\d+)", message, re.IGNORECASE)
+    message = str(exc or "").replace("\n", " ").strip()
+    match = re.search(r"HTTP Error (\d+)|HTTP (\d+)", message, re.IGNORECASE)
     if match:
         note = "HTTP " + next(group for group in match.groups() if group)
     elif "timed out" in message.casefold() or "timeout" in message.casefold():
