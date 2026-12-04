@@ -2896,10 +2896,85 @@ ApplicationWindow {
                     }
 
                     SettingsCard {
+                        icon: "activity"
+                        title: "Service health"
+                        description: "Live provider reachability and local audio-tool readiness, checked using your current connection mode."
+                        trailing: RowLayout {
+                            spacing: 8
+                            Text {
+                                text: diagnosticsData.health_summary || "Checking service status…"
+                                color: diagnosticsData.health_state === "ready" ? themeColors.lime
+                                    : (diagnosticsData.health_state === "checking" ? themeColors.subtle : themeColors.danger)
+                                font.pixelSize: 11
+                                font.weight: Font.DemiBold
+                            }
+                            Btn { text: "Refresh"; icon: "refresh"; implicitHeight: 34; onClicked: bridge.diagnostics() }
+                        }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 0
+                            Repeater {
+                                model: diagnosticsData.services || []
+                                delegate: Item {
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: 49
+                                    Rectangle {
+                                        anchors.left: parent.left
+                                        anchors.right: parent.right
+                                        anchors.bottom: parent.bottom
+                                        height: 1
+                                        color: themeColors.border
+                                        opacity: 0.72
+                                    }
+                                    RowLayout {
+                                        anchors.fill: parent
+                                        anchors.leftMargin: 2
+                                        anchors.rightMargin: 2
+                                        spacing: 11
+                                        Rectangle {
+                                            Layout.preferredWidth: 8
+                                            Layout.preferredHeight: 8
+                                            radius: 4
+                                            color: modelData.state === "ready" || modelData.state === "configured" ? themeColors.lime
+                                                : (modelData.state === "checking" ? themeColors.subtle
+                                                : (modelData.state === "disabled" ? themeColors.borderHi : themeColors.danger))
+                                        }
+                                        ColumnLayout {
+                                            Layout.fillWidth: true
+                                            spacing: 2
+                                            Text {
+                                                text: modelData.label || ""
+                                                color: themeColors.text
+                                                font.pixelSize: 12
+                                                font.weight: Font.DemiBold
+                                            }
+                                            Text {
+                                                Layout.fillWidth: true
+                                                text: (modelData.detail || "") + (modelData.note ? " · " + modelData.note : "")
+                                                color: modelData.note ? themeColors.danger : themeColors.subtle
+                                                font.pixelSize: 10
+                                                elide: Text.ElideRight
+                                            }
+                                        }
+                                        Text {
+                                            text: modelData.value || "—"
+                                            color: modelData.state === "ready" || modelData.state === "configured" ? themeColors.lime
+                                                : (modelData.state === "disabled" || modelData.state === "checking" ? themeColors.subtle : themeColors.danger)
+                                            font.pixelSize: 10
+                                            font.weight: Font.Bold
+                                            horizontalAlignment: Text.AlignRight
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    SettingsCard {
                         icon: "wrench"
                         title: "Local tools"
                         description: "Downloads and conversions run on this computer with these tools."
-                        trailing: Btn { text: "Refresh"; icon: "refresh"; implicitHeight: 34; onClicked: { bridge.diagnostics(); diagnosticsData = JSON.parse(bridge.statusJson()) } }
+                        trailing: Btn { text: "Refresh"; icon: "refresh"; implicitHeight: 34; onClicked: bridge.diagnostics() }
                         Repeater {
                             model: [
                                 {label: "yt-dlp", value: diagnosticsData.yt_dlp},
