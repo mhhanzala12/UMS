@@ -236,6 +236,11 @@ class AppBridge(QObject):
     def _build_status_summary(self, status: dict) -> str:
         return json.dumps({
             "yt_dlp": status.get("yt_dlp") or "Missing",
+            "yt_dlp_module_available": bool(status.get("yt_dlp_module_available")),
+            "yt_dlp_cli_available": bool(status.get("yt_dlp_cli_available")),
+            "yt_dlp_cli_path": status.get("yt_dlp_cli_path") or "",
+            "yt_dlp_note": status.get("yt_dlp_note") or "",
+            "python_executable": status.get("python_executable") or "",
             "ffmpeg": status.get("ffmpeg_version") or status.get("ffmpeg") or "Not detected",
             "ffprobe": status.get("ffprobe") or "Not detected",
             "encoders": len(status.get("encoders") or []),
