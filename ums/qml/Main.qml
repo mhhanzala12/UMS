@@ -2037,7 +2037,7 @@ ApplicationWindow {
                 AdvancedDownloadPanel {
                     id: advancedDownloadPanel
                     Layout.fillWidth: true
-                    palette: window.themeColors
+                    themeColors: window.themeColors
                     presets: window.presets
                     selectedPreset: window.presetName
                     canDeleteSelectedPreset: bridge.isCustomPreset(window.presetName)
@@ -2726,7 +2726,7 @@ ApplicationWindow {
                         AdvancedDownloadPanel {
                             id: conversionAdvancedPanel
                             Layout.fillWidth: true
-                            palette: window.themeColors
+                            themeColors: window.themeColors
                             presets: window.presets
                             selectedPreset: window.conversionPresetName
                             canDeleteSelectedPreset: bridge.isCustomPreset(window.conversionPresetName)
@@ -2993,6 +2993,14 @@ ApplicationWindow {
                                     Text { Layout.fillWidth: true; text: modelData.value || "checking…"; color: themeColors.muted; font.pixelSize: 11; font.family: "monospace"; elide: Text.ElideMiddle }
                                 }
                             }
+                        }
+                        Text {
+                            visible: !!diagnosticsData.yt_dlp_note
+                            Layout.fillWidth: true
+                            text: diagnosticsData.yt_dlp_note || ""
+                            color: themeColors.danger
+                            font.pixelSize: 11
+                            wrapMode: Text.WordWrap
                         }
                     }
 
