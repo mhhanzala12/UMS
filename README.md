@@ -39,6 +39,7 @@ A local-first desktop GUI for **yt-dlp + FFmpeg**. It is designed for people who
 - Custom presets can be saved from the modern panel and are validated before they are stored.
 - Sequential queue for downloads and conversions, cancellation, failed-task retry, queued-task reordering, removal, per-task activity logs, and task history for the current session.
 - Rotating application diagnostics at `~/.universal_media_studio/startup.log` (2 MiB per file, three backups), with View, Open, and Export controls in Settings. Exported logs may contain media URLs or local file paths; review before sharing.
+- Live Service health panel in Settings: parallel reachability and latency checks for Deezer, Apple Music, SoundCloud, and YouTube using the selected connection route; browser-cookie configuration and FFmpeg/FFprobe readiness are shown separately. These checks indicate endpoint reachability, not guaranteed access to every individual search or download.
 - Custom presets saved locally; malformed profile labels are filtered from the Download Profile menu.
 - Built-in profiles: Best Available Quality, Smallest File, Balanced Quality and Size, Mobile Compatible, Low-End Device, Social Media Share, Archive Quality, Audio Only, Lossless Audio, 3GP Legacy Mobile, MP4 Universal Compatibility, and Web Optimized.
 
