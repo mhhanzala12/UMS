@@ -167,6 +167,10 @@ def list_encoders(ffmpeg: str) -> list[str]:
     return list(ffmpeg_info(ffmpeg)["encoders"])
 
 
+def _ytdlp_install_command() -> str:
+    return f'"{sys.executable}" -m pip install -U "yt-dlp[default]"'
+
+
 def _ytdlp_runtime_status() -> dict:
     """Distinguish the importable Python package from a standalone yt-dlp command.
 
@@ -212,7 +216,7 @@ def _ytdlp_runtime_status() -> dict:
         note = (
             f"Windows can run yt-dlp at {cli_path}, but UMS cannot import the Python package. "
             f"Install it into this app's Python environment with: "
-            f'"{sys.executable}" -m pip install -U "yt-dlp[default]"'
+            _ytdlp_install_command()
         )
         return {
             "display": label + " · Python package missing",
@@ -226,7 +230,7 @@ def _ytdlp_runtime_status() -> dict:
     note = (
         f"yt-dlp is not importable by this app and no yt-dlp command was found on PATH. "
         f"Install it into this app's Python environment with: "
-        f'"{sys.executable}" -m pip install -U "yt-dlp[default]"'
+        _ytdlp_install_command()
     )
     return {
         "display": "Missing",
@@ -341,7 +345,10 @@ def analyze_url(url: str, cancel_event: Optional[threading.Event] = None, settin
     try:
         import yt_dlp
     except ImportError as exc:
-        raise MediaError("yt-dlp is missing. Run the installer script or: pip install -r requirements.txt") from exc
+        raise MediaError(
+            f"UMS cannot import the yt-dlp Python package using {sys.executable}. "
+            f"Install it into this environment with: {_ytdlp_install_command()}"
+        ) from exc
     if cancel_event and cancel_event.is_set():
         raise CancelledError("Analysis cancelled.")
     opts = {
@@ -1208,7 +1215,10 @@ def download_and_process(url: str, output_dir: str, options: dict, job_id: str,
     try:
         import yt_dlp
     except ImportError as exc:
-        raise MediaError("yt-dlp is missing. Run the installer script or: pip install -r requirements.txt") from exc
+        raise MediaError(
+            f"UMS cannot import the yt-dlp Python package using {sys.executable}. "
+            f"Install it into this environment with: {_ytdlp_install_command()}"
+        ) from exc
     work_dir = APP_DIR / "work" / job_id
     if work_dir.exists():
         shutil.rmtree(work_dir, ignore_errors=True)
