@@ -5,7 +5,7 @@ import QtQuick.Layouts
 ColumnLayout {
     id: root
 
-    property var palette: ({})
+    property var themeColors: ({})
     property var presets: ({})
     property string selectedPreset: "Best Available Quality"
     property bool expanded: false
@@ -101,15 +101,15 @@ ColumnLayout {
         implicitHeight: 36
         font.pixelSize: 12
         hoverEnabled: true
-        palette.text: root.palette.text || "#e9ece4"
-        palette.buttonText: root.palette.text || "#e9ece4"
-        palette.base: root.palette.panel2 || "#171b13"
-        palette.button: root.palette.panel2 || "#171b13"
+        palette.text: root.themeColors.text || "#e9ece4"
+        palette.buttonText: root.themeColors.text || "#e9ece4"
+        palette.base: root.themeColors.panel2 || "#171b13"
+        palette.button: root.themeColors.panel2 || "#171b13"
         background: Rectangle {
             radius: 9
-            color: styledCombo.enabled ? (root.palette.panel2 || "#171b13") : (root.palette.panel3 || "#1d2218")
+            color: styledCombo.enabled ? (root.themeColors.panel2 || "#171b13") : (root.themeColors.panel3 || "#1d2218")
             border.color: styledCombo.popup.visible || styledCombo.hovered
-                          ? (root.palette.borderHi || "#39432d") : (root.palette.border || "#252b20")
+                          ? (root.themeColors.borderHi || "#39432d") : (root.themeColors.border || "#252b20")
         }
         // Do not put a read-only TextField over non-editable choices: it can
         // intercept the pointer and make the visible row feel smaller.
@@ -121,7 +121,7 @@ ColumnLayout {
                 leftPadding: 12
                 rightPadding: 34
                 text: styledCombo.displayText
-                color: styledCombo.enabled ? (root.palette.text || "#e9ece4") : (root.palette.subtle || "#626a59")
+                color: styledCombo.enabled ? (root.themeColors.text || "#e9ece4") : (root.themeColors.subtle || "#626a59")
                 font.pixelSize: 12
                 font.weight: Font.DemiBold
                 verticalAlignment: Text.AlignVCenter
@@ -133,8 +133,8 @@ ColumnLayout {
                 leftPadding: 11
                 rightPadding: 34
                 text: styledCombo.editText
-                color: styledCombo.enabled ? (root.palette.text || "#e9ece4") : (root.palette.subtle || "#626a59")
-                placeholderTextColor: root.palette.subtle || "#626a59"
+                color: styledCombo.enabled ? (root.themeColors.text || "#e9ece4") : (root.themeColors.subtle || "#626a59")
+                placeholderTextColor: root.themeColors.subtle || "#626a59"
                 font.pixelSize: 11
                 font.weight: Font.Medium
                 verticalAlignment: TextInput.AlignVCenter
@@ -148,7 +148,7 @@ ColumnLayout {
             y: (styledCombo.height - height) / 2
             width: 14
             text: styledCombo.popup.visible ? "⌃" : "⌄"
-            color: root.palette.muted || "#8d9582"
+            color: root.themeColors.muted || "#8d9582"
             font.pixelSize: 14
         }
         delegate: ItemDelegate {
@@ -165,7 +165,7 @@ ColumnLayout {
                     leftPadding: 10
                     text: styledCombo.textAt(comboItem.index)
                     color: styledCombo.currentIndex === comboItem.index
-                           ? (root.palette.lime || "#c8f24f") : (root.palette.text || "#e9ece4")
+                           ? (root.themeColors.lime || "#c8f24f") : (root.themeColors.text || "#e9ece4")
                     font.pixelSize: 12
                     font.weight: styledCombo.currentIndex === comboItem.index ? Font.Bold : Font.Medium
                     elide: Text.ElideRight
@@ -173,14 +173,14 @@ ColumnLayout {
                 Text {
                     visible: styledCombo.currentIndex === comboItem.index
                     text: "✓"
-                    color: root.palette.lime || "#c8f24f"
+                    color: root.themeColors.lime || "#c8f24f"
                     font.pixelSize: 12
                     Layout.rightMargin: 10
                 }
             }
             background: Rectangle {
                 radius: 7
-                color: rowHitArea.containsMouse ? (root.palette.panel3 || "#1d2218") : "transparent"
+                color: rowHitArea.containsMouse ? (root.themeColors.panel3 || "#1d2218") : "transparent"
             }
             MouseArea {
                 id: rowHitArea
@@ -218,8 +218,8 @@ ColumnLayout {
             }
             background: Rectangle {
                 radius: 10
-                color: root.palette.panel || "#12150f"
-                border.color: root.palette.borderHi || "#39432d"
+                color: root.themeColors.panel || "#12150f"
+                border.color: root.themeColors.borderHi || "#39432d"
             }
         }
     }
@@ -335,8 +335,8 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: profileRow.implicitHeight + 30
         radius: 13
-        color: root.palette.panel || "#171b13"
-        border.color: root.palette.border || "#252b20"
+        color: root.themeColors.panel || "#171b13"
+        border.color: root.themeColors.border || "#252b20"
 
         ColumnLayout {
             id: profileRow
@@ -346,14 +346,14 @@ ColumnLayout {
 
             Text {
                 text: root.showSourceQuality ? "ADVANCED DOWNLOAD CONTROLS" : "ADVANCED CONVERSION CONTROLS"
-                color: root.palette.lime || "#c8f24f"
+                color: root.themeColors.lime || "#c8f24f"
                 font.pixelSize: 9
                 font.weight: Font.Bold
                 font.letterSpacing: 1.2
             }
             Text {
                 text: "Fine-tune source streams, output container, codecs, quality, frame rate, encoder and metadata."
-                color: root.palette.muted || "#8d9582"
+                color: root.themeColors.muted || "#8d9582"
                 font.pixelSize: 10
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
@@ -368,32 +368,32 @@ ColumnLayout {
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 5
-                    Text { text: "Quality preset"; color: root.palette.muted || "#8d9582"; font.pixelSize: 10 }
+                    Text { text: "Quality preset"; color: root.themeColors.muted || "#8d9582"; font.pixelSize: 10 }
                     PaletteCombo {
                         id: presetSelector
                         Layout.fillWidth: true
                         model: Object.keys(root.presets || {})
                         currentIndex: Math.max(0, model.indexOf(root.selectedPreset))
                         onActivated: root.presetChanged(currentText)
-                        palette.text: root.palette.text || "#e9ece4"
-                        palette.buttonText: root.palette.text || "#e9ece4"
-                        palette.base: root.palette.panel2 || "#171b13"
-                        palette.button: root.palette.panel2 || "#171b13"
+                        palette.text: root.themeColors.text || "#e9ece4"
+                        palette.buttonText: root.themeColors.text || "#e9ece4"
+                        palette.base: root.themeColors.panel2 || "#171b13"
+                        palette.button: root.themeColors.panel2 || "#171b13"
                     }
                 }
 
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 5
-                    Text { text: "Output container"; color: root.palette.muted || "#8d9582"; font.pixelSize: 10 }
+                    Text { text: "Output container"; color: root.themeColors.muted || "#8d9582"; font.pixelSize: 10 }
                     PaletteCombo {
                         id: outputContainer
                         Layout.fillWidth: true
                         model: ["Original", "MP4", "MKV", "WebM", "MOV", "AVI", "3GP", "TS", "MPEG", "OGV", "M4V", "MP3", "M4A", "AAC", "Opus", "OGG", "FLAC", "WAV", "AIFF", "WMA"]
-                        palette.text: root.palette.text || "#e9ece4"
-                        palette.buttonText: root.palette.text || "#e9ece4"
-                        palette.base: root.palette.panel2 || "#171b13"
-                        palette.button: root.palette.panel2 || "#171b13"
+                        palette.text: root.themeColors.text || "#e9ece4"
+                        palette.buttonText: root.themeColors.text || "#e9ece4"
+                        palette.base: root.themeColors.panel2 || "#171b13"
+                        palette.button: root.themeColors.panel2 || "#171b13"
                     }
                 }
             }
@@ -404,33 +404,33 @@ ColumnLayout {
                 Button {
                     text: root.expanded ? "Hide advanced controls" : "Show advanced controls"
                     onClicked: root.expanded = !root.expanded
-                    background: Rectangle { radius: 8; color: root.palette.panel3 || "#1d2218"; border.color: root.palette.borderHi || "#39432d" }
-                    contentItem: Text { text: parent.text; color: root.palette.text || "#e9ece4"; font.pixelSize: 10; font.weight: Font.DemiBold; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; padding: 8 }
+                    background: Rectangle { radius: 8; color: root.themeColors.panel3 || "#1d2218"; border.color: root.themeColors.borderHi || "#39432d" }
+                    contentItem: Text { text: parent.text; color: root.themeColors.text || "#e9ece4"; font.pixelSize: 10; font.weight: Font.DemiBold; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; padding: 8 }
                 }
                 Button {
                     text: "Save as preset"
                     enabled: root.validationMessage.length === 0
                     onClicked: root.savePresetRequested(JSON.stringify(root.options()))
-                    background: Rectangle { radius: 8; color: "transparent"; border.color: root.palette.border || "#252b20" }
-                    contentItem: Text { text: parent.text; color: parent.enabled ? (root.palette.muted || "#8d9582") : (root.palette.subtle || "#626a59"); font.pixelSize: 10; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; padding: 8 }
+                    background: Rectangle { radius: 8; color: "transparent"; border.color: root.themeColors.border || "#252b20" }
+                    contentItem: Text { text: parent.text; color: parent.enabled ? (root.themeColors.muted || "#8d9582") : (root.themeColors.subtle || "#626a59"); font.pixelSize: 10; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; padding: 8 }
                 }
                 Button {
                     visible: root.canDeleteSelectedPreset
                     text: "Delete preset"
                     onClicked: root.deletePresetRequested(root.selectedPreset)
-                    background: Rectangle { radius: 8; color: "transparent"; border.color: root.palette.danger || "#f0705f" }
-                    contentItem: Text { text: parent.text; color: root.palette.danger || "#f0705f"; font.pixelSize: 10; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; padding: 8 }
+                    background: Rectangle { radius: 8; color: "transparent"; border.color: root.themeColors.danger || "#f0705f" }
+                    contentItem: Text { text: parent.text; color: root.themeColors.danger || "#f0705f"; font.pixelSize: 10; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; padding: 8 }
                 }
                 Button {
                     text: "Reset profile"
                     onClicked: root.applyPreset(root.selectedPreset, root.presets[root.selectedPreset])
-                    background: Rectangle { radius: 8; color: "transparent"; border.color: root.palette.border || "#252b20" }
-                    contentItem: Text { text: parent.text; color: root.palette.subtle || "#8d9582"; font.pixelSize: 10; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; padding: 8 }
+                    background: Rectangle { radius: 8; color: "transparent"; border.color: root.themeColors.border || "#252b20" }
+                    contentItem: Text { text: parent.text; color: root.themeColors.subtle || "#8d9582"; font.pixelSize: 10; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; padding: 8 }
                 }
                 Item { Layout.fillWidth: true }
                 Text {
                     text: root.expanded ? "Settings below are applied to every queued URL" : "Profiles can be customized before queueing"
-                    color: root.palette.subtle || "#626a59"
+                    color: root.themeColors.subtle || "#626a59"
                     font.pixelSize: 9
                     wrapMode: Text.WordWrap
                 }
@@ -441,8 +441,8 @@ ColumnLayout {
     Rectangle {
         Layout.fillWidth: true
         radius: 11
-        color: root.palette.panel || "#171b13"
-        border.color: root.validationMessage.length ? "#c58b3c" : (root.compatibilityNotice.length ? "#8d7542" : root.palette.border || "#252b20")
+        color: root.themeColors.panel || "#171b13"
+        border.color: root.validationMessage.length ? "#c58b3c" : (root.compatibilityNotice.length ? "#8d7542" : root.themeColors.border || "#252b20")
         implicitHeight: statusColumn.implicitHeight + 22
         ColumnLayout {
             id: statusColumn
@@ -453,7 +453,7 @@ ColumnLayout {
                 text: root.validationMessage.length ? "CHECK YOUR SETTINGS"
                       : (root.compatibilityNotice.length ? "COMPATIBILITY NOTE" : "OUTPUT SUMMARY")
                 color: root.validationMessage.length ? "#e7ad58"
-                      : (root.compatibilityNotice.length ? "#d8bd79" : (root.palette.lime || "#c8f24f"))
+                      : (root.compatibilityNotice.length ? "#d8bd79" : (root.themeColors.lime || "#c8f24f"))
                 font.pixelSize: 9
                 font.weight: Font.Bold
                 font.letterSpacing: 1
@@ -461,7 +461,7 @@ ColumnLayout {
             Text {
                 text: root.validationMessage.length ? root.validationMessage
                       : (root.compatibilityNotice.length ? root.compatibilityNotice : root.outputSummary)
-                color: root.palette.text || "#e9ece4"
+                color: root.themeColors.text || "#e9ece4"
                 font.pixelSize: 10
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
@@ -469,7 +469,7 @@ ColumnLayout {
             Text {
                 visible: !root.validationMessage.length && !root.compatibilityNotice.length
                 text: "These settings are applied to every supported URL added in this batch."
-                color: root.palette.subtle || "#626a59"
+                color: root.themeColors.subtle || "#626a59"
                 font.pixelSize: 9
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
@@ -499,12 +499,12 @@ ColumnLayout {
                 padding: 12
                 background: Rectangle {
                     radius: 9
-                    color: parent.checked ? (root.palette.lime || "#c8f24f") : (root.palette.panel || "#171b13")
-                    border.color: parent.checked ? (root.palette.lime || "#c8f24f") : (root.palette.border || "#252b20")
+                    color: parent.checked ? (root.themeColors.lime || "#c8f24f") : (root.themeColors.panel || "#171b13")
+                    border.color: parent.checked ? (root.themeColors.lime || "#c8f24f") : (root.themeColors.border || "#252b20")
                 }
                 contentItem: Text {
                     text: parent.text
-                    color: parent.checked ? "#14190b" : (root.palette.muted || "#8d9582")
+                    color: parent.checked ? "#14190b" : (root.themeColors.muted || "#8d9582")
                     font.pixelSize: 10
                     font.weight: parent.checked ? Font.Bold : Font.DemiBold
                     horizontalAlignment: Text.AlignHCenter
@@ -518,7 +518,7 @@ ColumnLayout {
         visible: root.expanded
         Layout.fillWidth: true
         text: "Choose a section. Your changes stay active while you move between sections."
-        color: root.palette.subtle || "#626a59"
+        color: root.themeColors.subtle || "#626a59"
         font.pixelSize: 9
         wrapMode: Text.WordWrap
     }
@@ -528,15 +528,15 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: sourceColumn.implicitHeight + 28
         radius: 12
-        color: root.palette.panel || "#171b13"
-        border.color: root.palette.border || "#252b20"
+        color: root.themeColors.panel || "#171b13"
+        border.color: root.themeColors.border || "#252b20"
         ColumnLayout {
             id: sourceColumn
             anchors.fill: parent
             anchors.margins: 15
             spacing: 7
-            Text { text: "SOURCE QUALITY"; color: root.palette.lime || "#c8f24f"; font.pixelSize: 9; font.weight: Font.Bold; font.letterSpacing: 1.1 }
-            Text { text: "Use yt-dlp format selectors to choose the source streams before FFmpeg processing."; color: root.palette.muted || "#8d9582"; font.pixelSize: 10; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+            Text { text: "SOURCE QUALITY"; color: root.themeColors.lime || "#c8f24f"; font.pixelSize: 9; font.weight: Font.Bold; font.letterSpacing: 1.1 }
+            Text { text: "Use yt-dlp format selectors to choose the source streams before FFmpeg processing."; color: root.themeColors.muted || "#8d9582"; font.pixelSize: 10; wrapMode: Text.WordWrap; Layout.fillWidth: true }
             PaletteCombo {
                 id: sourceFormat
                 Layout.fillWidth: true
@@ -552,10 +552,10 @@ ColumnLayout {
                     "bestaudio/best"
                 ]
                 editText: "bestvideo+bestaudio/best"
-                palette.text: root.palette.text || "#e9ece4"
-                palette.buttonText: root.palette.text || "#e9ece4"
-                palette.base: root.palette.panel2 || "#171b13"
-                palette.button: root.palette.panel2 || "#171b13"
+                palette.text: root.themeColors.text || "#e9ece4"
+                palette.buttonText: root.themeColors.text || "#e9ece4"
+                palette.base: root.themeColors.panel2 || "#171b13"
+                palette.button: root.themeColors.panel2 || "#171b13"
             }
         }
     }
@@ -565,14 +565,14 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: encodingColumn.implicitHeight + 28
         radius: 12
-        color: root.palette.panel || "#171b13"
-        border.color: root.palette.border || "#252b20"
+        color: root.themeColors.panel || "#171b13"
+        border.color: root.themeColors.border || "#252b20"
         ColumnLayout {
             id: encodingColumn
             anchors.fill: parent
             anchors.margins: 15
             spacing: 10
-            Text { text: "VIDEO & AUDIO ENCODING"; color: root.palette.lime || "#c8f24f"; font.pixelSize: 9; font.weight: Font.Bold; font.letterSpacing: 1.1 }
+            Text { text: "VIDEO & AUDIO ENCODING"; color: root.themeColors.lime || "#c8f24f"; font.pixelSize: 9; font.weight: Font.Bold; font.letterSpacing: 1.1 }
             GridLayout {
                 Layout.fillWidth: true
                 columns: width < 700 ? 2 : 3
@@ -581,68 +581,68 @@ ColumnLayout {
 
                 ColumnLayout {
                     Layout.fillWidth: true
-                    Text { text: "Video codec"; color: root.palette.muted || "#8d9582"; font.pixelSize: 10 }
-                    PaletteCombo { id: videoCodec; Layout.fillWidth: true; enabled: !root.isAudioOnlyContainer(); model: ["copy","h264","hevc","av1","vp9","vp8","mpeg4","mpeg2","theora"]; palette.text: root.palette.text || "#e9ece4"; palette.buttonText: root.palette.text || "#e9ece4" }
+                    Text { text: "Video codec"; color: root.themeColors.muted || "#8d9582"; font.pixelSize: 10 }
+                    PaletteCombo { id: videoCodec; Layout.fillWidth: true; enabled: !root.isAudioOnlyContainer(); model: ["copy","h264","hevc","av1","vp9","vp8","mpeg4","mpeg2","theora"]; palette.text: root.themeColors.text || "#e9ece4"; palette.buttonText: root.themeColors.text || "#e9ece4" }
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
-                    Text { text: "Audio codec"; color: root.palette.muted || "#8d9582"; font.pixelSize: 10 }
-                    PaletteCombo { id: audioCodec; Layout.fillWidth: true; model: ["copy","aac","mp3","opus","vorbis","flac","pcm","alac"]; palette.text: root.palette.text || "#e9ece4"; palette.buttonText: root.palette.text || "#e9ece4" }
+                    Text { text: "Audio codec"; color: root.themeColors.muted || "#8d9582"; font.pixelSize: 10 }
+                    PaletteCombo { id: audioCodec; Layout.fillWidth: true; model: ["copy","aac","mp3","opus","vorbis","flac","pcm","alac"]; palette.text: root.themeColors.text || "#e9ece4"; palette.buttonText: root.themeColors.text || "#e9ece4" }
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
-                    Text { text: "Rate control"; color: root.palette.muted || "#8d9582"; font.pixelSize: 10 }
-                    PaletteCombo { id: rateControl; Layout.fillWidth: true; enabled: videoCodec.currentText !== "copy" && !root.isAudioOnlyContainer(); model: ["Source","CRF","CBR","VBR","CQ"]; palette.text: root.palette.text || "#e9ece4"; palette.buttonText: root.palette.text || "#e9ece4" }
+                    Text { text: "Rate control"; color: root.themeColors.muted || "#8d9582"; font.pixelSize: 10 }
+                    PaletteCombo { id: rateControl; Layout.fillWidth: true; enabled: videoCodec.currentText !== "copy" && !root.isAudioOnlyContainer(); model: ["Source","CRF","CBR","VBR","CQ"]; palette.text: root.themeColors.text || "#e9ece4"; palette.buttonText: root.themeColors.text || "#e9ece4" }
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
-                    Text { text: "Video bitrate"; color: root.palette.muted || "#8d9582"; font.pixelSize: 10 }
-                    TextField { id: videoBitrate; Layout.fillWidth: true; enabled: videoCodec.currentText !== "copy" && !root.isAudioOnlyContainer() && ["CBR","VBR","CQ"].indexOf(rateControl.currentText) >= 0; placeholderText: "e.g. 4500k"; palette.text: root.palette.text || "#e9ece4"; palette.base: root.palette.panel2 || "#171b13"; background: Rectangle { radius: 7; color: root.palette.panel2 || "#171b13"; border.color: root.palette.border || "#252b20" } }
+                    Text { text: "Video bitrate"; color: root.themeColors.muted || "#8d9582"; font.pixelSize: 10 }
+                    TextField { id: videoBitrate; Layout.fillWidth: true; enabled: videoCodec.currentText !== "copy" && !root.isAudioOnlyContainer() && ["CBR","VBR","CQ"].indexOf(rateControl.currentText) >= 0; placeholderText: "e.g. 4500k"; palette.text: root.themeColors.text || "#e9ece4"; palette.base: root.themeColors.panel2 || "#171b13"; background: Rectangle { radius: 7; color: root.themeColors.panel2 || "#171b13"; border.color: root.themeColors.border || "#252b20" } }
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
-                    Text { text: "Audio bitrate"; color: root.palette.muted || "#8d9582"; font.pixelSize: 10 }
-                    TextField { id: audioBitrate; Layout.fillWidth: true; enabled: root.canSetAudioBitrate(); placeholderText: "e.g. 192k"; palette.text: root.palette.text || "#e9ece4"; palette.base: root.palette.panel2 || "#171b13"; background: Rectangle { radius: 7; color: root.palette.panel2 || "#171b13"; border.color: root.palette.border || "#252b20" } }
+                    Text { text: "Audio bitrate"; color: root.themeColors.muted || "#8d9582"; font.pixelSize: 10 }
+                    TextField { id: audioBitrate; Layout.fillWidth: true; enabled: root.canSetAudioBitrate(); placeholderText: "e.g. 192k"; palette.text: root.themeColors.text || "#e9ece4"; palette.base: root.themeColors.panel2 || "#171b13"; background: Rectangle { radius: 7; color: root.themeColors.panel2 || "#171b13"; border.color: root.themeColors.border || "#252b20" } }
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
-                    Text { text: "CRF / quality (0–63)"; color: root.palette.muted || "#8d9582"; font.pixelSize: 10 }
-                    SpinBox { id: qualityValue; Layout.fillWidth: true; enabled: videoCodec.currentText !== "copy" && !root.isAudioOnlyContainer() && ["CRF","CQ"].indexOf(rateControl.currentText) >= 0; from: 0; to: 63; value: 23; editable: true; palette.text: root.palette.text || "#e9ece4"; background: Rectangle { radius: 7; color: root.palette.panel2 || "#171b13"; border.color: root.palette.border || "#252b20" } }
+                    Text { text: "CRF / quality (0–63)"; color: root.themeColors.muted || "#8d9582"; font.pixelSize: 10 }
+                    SpinBox { id: qualityValue; Layout.fillWidth: true; enabled: videoCodec.currentText !== "copy" && !root.isAudioOnlyContainer() && ["CRF","CQ"].indexOf(rateControl.currentText) >= 0; from: 0; to: 63; value: 23; editable: true; palette.text: root.themeColors.text || "#e9ece4"; background: Rectangle { radius: 7; color: root.themeColors.panel2 || "#171b13"; border.color: root.themeColors.border || "#252b20" } }
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
-                    Text { text: "Encoder preset"; color: root.palette.muted || "#8d9582"; font.pixelSize: 10 }
-                    PaletteCombo { id: encoderPreset; Layout.fillWidth: true; enabled: videoCodec.currentText !== "copy" && !root.isAudioOnlyContainer(); model: ["ultrafast","superfast","veryfast","faster","fast","medium","slow","slower","veryslow","placebo"]; palette.text: root.palette.text || "#e9ece4"; palette.buttonText: root.palette.text || "#e9ece4" }
+                    Text { text: "Encoder preset"; color: root.themeColors.muted || "#8d9582"; font.pixelSize: 10 }
+                    PaletteCombo { id: encoderPreset; Layout.fillWidth: true; enabled: videoCodec.currentText !== "copy" && !root.isAudioOnlyContainer(); model: ["ultrafast","superfast","veryfast","faster","fast","medium","slow","slower","veryslow","placebo"]; palette.text: root.themeColors.text || "#e9ece4"; palette.buttonText: root.themeColors.text || "#e9ece4" }
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
-                    Text { text: "Frame rate (FPS)"; color: root.palette.muted || "#8d9582"; font.pixelSize: 10 }
-                    PaletteCombo { id: frameRate; Layout.fillWidth: true; enabled: videoCodec.currentText !== "copy" && !root.isAudioOnlyContainer(); editable: true; model: ["Source","15","20","23.976","24","25","29.97","30","48","50","59.94","60","90","120"]; editText: "Source"; palette.text: root.palette.text || "#e9ece4"; palette.buttonText: root.palette.text || "#e9ece4"; palette.base: root.palette.panel2 || "#171b13"; palette.button: root.palette.panel2 || "#171b13" }
+                    Text { text: "Frame rate (FPS)"; color: root.themeColors.muted || "#8d9582"; font.pixelSize: 10 }
+                    PaletteCombo { id: frameRate; Layout.fillWidth: true; enabled: videoCodec.currentText !== "copy" && !root.isAudioOnlyContainer(); editable: true; model: ["Source","15","20","23.976","24","25","29.97","30","48","50","59.94","60","90","120"]; editText: "Source"; palette.text: root.themeColors.text || "#e9ece4"; palette.buttonText: root.themeColors.text || "#e9ece4"; palette.base: root.themeColors.panel2 || "#171b13"; palette.button: root.themeColors.panel2 || "#171b13" }
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
-                    Text { text: "Frame mode"; color: root.palette.muted || "#8d9582"; font.pixelSize: 10 }
-                    PaletteCombo { id: frameMode; Layout.fillWidth: true; enabled: videoCodec.currentText !== "copy" && !root.isAudioOnlyContainer(); model: ["CFR","VFR"]; palette.text: root.palette.text || "#e9ece4"; palette.buttonText: root.palette.text || "#e9ece4" }
+                    Text { text: "Frame mode"; color: root.themeColors.muted || "#8d9582"; font.pixelSize: 10 }
+                    PaletteCombo { id: frameMode; Layout.fillWidth: true; enabled: videoCodec.currentText !== "copy" && !root.isAudioOnlyContainer(); model: ["CFR","VFR"]; palette.text: root.themeColors.text || "#e9ece4"; palette.buttonText: root.themeColors.text || "#e9ece4" }
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
-                    Text { text: "Output resolution"; color: root.palette.muted || "#8d9582"; font.pixelSize: 10 }
-                    PaletteCombo { id: resolution; Layout.fillWidth: true; enabled: videoCodec.currentText !== "copy" && !root.isAudioOnlyContainer(); model: ["Source","2160p","1440p","1080p","720p","540p","480p","360p","240p","Custom"]; palette.text: root.palette.text || "#e9ece4"; palette.buttonText: root.palette.text || "#e9ece4" }
+                    Text { text: "Output resolution"; color: root.themeColors.muted || "#8d9582"; font.pixelSize: 10 }
+                    PaletteCombo { id: resolution; Layout.fillWidth: true; enabled: videoCodec.currentText !== "copy" && !root.isAudioOnlyContainer(); model: ["Source","2160p","1440p","1080p","720p","540p","480p","360p","240p","Custom"]; palette.text: root.themeColors.text || "#e9ece4"; palette.buttonText: root.themeColors.text || "#e9ece4" }
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
-                    Text { text: "Custom resolution"; color: root.palette.muted || "#8d9582"; font.pixelSize: 10 }
-                    TextField { id: customScale; Layout.fillWidth: true; enabled: resolution.currentText === "Custom"; placeholderText: "e.g. 1920x1080"; palette.text: root.palette.text || "#e9ece4"; palette.base: root.palette.panel2 || "#171b13"; background: Rectangle { radius: 7; color: root.palette.panel2 || "#171b13"; border.color: root.palette.border || "#252b20" } }
+                    Text { text: "Custom resolution"; color: root.themeColors.muted || "#8d9582"; font.pixelSize: 10 }
+                    TextField { id: customScale; Layout.fillWidth: true; enabled: resolution.currentText === "Custom"; placeholderText: "e.g. 1920x1080"; palette.text: root.themeColors.text || "#e9ece4"; palette.base: root.themeColors.panel2 || "#171b13"; background: Rectangle { radius: 7; color: root.themeColors.panel2 || "#171b13"; border.color: root.themeColors.border || "#252b20" } }
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
-                    Text { text: "Audio sample rate"; color: root.palette.muted || "#8d9582"; font.pixelSize: 10 }
-                    PaletteCombo { id: sampleRate; Layout.fillWidth: true; enabled: audioCodec.currentText !== "copy" || root.isAudioOnlyContainer(); model: ["Source","22050","32000","44100","48000","96000","192000"]; palette.text: root.palette.text || "#e9ece4"; palette.buttonText: root.palette.text || "#e9ece4" }
+                    Text { text: "Audio sample rate"; color: root.themeColors.muted || "#8d9582"; font.pixelSize: 10 }
+                    PaletteCombo { id: sampleRate; Layout.fillWidth: true; enabled: audioCodec.currentText !== "copy" || root.isAudioOnlyContainer(); model: ["Source","22050","32000","44100","48000","96000","192000"]; palette.text: root.themeColors.text || "#e9ece4"; palette.buttonText: root.themeColors.text || "#e9ece4" }
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
-                    Text { text: "Audio channels"; color: root.palette.muted || "#8d9582"; font.pixelSize: 10 }
-                    PaletteCombo { id: channels; Layout.fillWidth: true; enabled: audioCodec.currentText !== "copy" || root.isAudioOnlyContainer(); model: ["Source","Mono","Stereo"]; palette.text: root.palette.text || "#e9ece4"; palette.buttonText: root.palette.text || "#e9ece4" }
+                    Text { text: "Audio channels"; color: root.themeColors.muted || "#8d9582"; font.pixelSize: 10 }
+                    PaletteCombo { id: channels; Layout.fillWidth: true; enabled: audioCodec.currentText !== "copy" || root.isAudioOnlyContainer(); model: ["Source","Mono","Stereo"]; palette.text: root.themeColors.text || "#e9ece4"; palette.buttonText: root.themeColors.text || "#e9ece4" }
                 }
             }
         }
@@ -653,14 +653,14 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: encoderColumn.implicitHeight + 28
         radius: 12
-        color: root.palette.panel || "#171b13"
-        border.color: root.palette.border || "#252b20"
+        color: root.themeColors.panel || "#171b13"
+        border.color: root.themeColors.border || "#252b20"
         ColumnLayout {
             id: encoderColumn
             anchors.fill: parent
             anchors.margins: 15
             spacing: 10
-            Text { text: "ENCODER DETAILS"; color: root.palette.lime || "#c8f24f"; font.pixelSize: 9; font.weight: Font.Bold; font.letterSpacing: 1.1 }
+            Text { text: "ENCODER DETAILS"; color: root.themeColors.lime || "#c8f24f"; font.pixelSize: 9; font.weight: Font.Bold; font.letterSpacing: 1.1 }
             GridLayout {
                 Layout.fillWidth: true
                 columns: width < 700 ? 2 : 3
@@ -668,33 +668,33 @@ ColumnLayout {
                 rowSpacing: 9
                 ColumnLayout {
                     Layout.fillWidth: true
-                    Text { text: "Video encoder"; color: root.palette.muted || "#8d9582"; font.pixelSize: 10 }
-                    PaletteCombo { id: videoEncoder; Layout.fillWidth: true; enabled: videoCodec.currentText !== "copy" && !root.isAudioOnlyContainer(); model: ["Auto","libx264","h264_nvenc","h264_qsv","h264_amf","libx265","hevc_nvenc","hevc_qsv","hevc_amf","libsvtav1","libaom-av1","av1_nvenc","libvpx-vp9","libvpx","mpeg4","mpeg2video","libtheora"]; palette.text: root.palette.text || "#e9ece4"; palette.buttonText: root.palette.text || "#e9ece4" }
+                    Text { text: "Video encoder"; color: root.themeColors.muted || "#8d9582"; font.pixelSize: 10 }
+                    PaletteCombo { id: videoEncoder; Layout.fillWidth: true; enabled: videoCodec.currentText !== "copy" && !root.isAudioOnlyContainer(); model: ["Auto","libx264","h264_nvenc","h264_qsv","h264_amf","libx265","hevc_nvenc","hevc_qsv","hevc_amf","libsvtav1","libaom-av1","av1_nvenc","libvpx-vp9","libvpx","mpeg4","mpeg2video","libtheora"]; palette.text: root.themeColors.text || "#e9ece4"; palette.buttonText: root.themeColors.text || "#e9ece4" }
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
-                    Text { text: "Codec profile"; color: root.palette.muted || "#8d9582"; font.pixelSize: 10 }
-                    TextField { id: profileName; Layout.fillWidth: true; enabled: videoCodec.currentText !== "copy" && !root.isAudioOnlyContainer(); placeholderText: "e.g. high (automatic if blank)"; palette.text: root.palette.text || "#e9ece4"; palette.base: root.palette.panel2 || "#171b13"; background: Rectangle { radius: 7; color: root.palette.panel2 || "#171b13"; border.color: root.palette.border || "#252b20" } }
+                    Text { text: "Codec profile"; color: root.themeColors.muted || "#8d9582"; font.pixelSize: 10 }
+                    TextField { id: profileName; Layout.fillWidth: true; enabled: videoCodec.currentText !== "copy" && !root.isAudioOnlyContainer(); placeholderText: "e.g. high (automatic if blank)"; palette.text: root.themeColors.text || "#e9ece4"; palette.base: root.themeColors.panel2 || "#171b13"; background: Rectangle { radius: 7; color: root.themeColors.panel2 || "#171b13"; border.color: root.themeColors.border || "#252b20" } }
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
-                    Text { text: "Codec level"; color: root.palette.muted || "#8d9582"; font.pixelSize: 10 }
-                    TextField { id: codecLevel; Layout.fillWidth: true; enabled: videoCodec.currentText !== "copy" && !root.isAudioOnlyContainer(); placeholderText: "e.g. 4.1"; palette.text: root.palette.text || "#e9ece4"; palette.base: root.palette.panel2 || "#171b13"; background: Rectangle { radius: 7; color: root.palette.panel2 || "#171b13"; border.color: root.palette.border || "#252b20" } }
+                    Text { text: "Codec level"; color: root.themeColors.muted || "#8d9582"; font.pixelSize: 10 }
+                    TextField { id: codecLevel; Layout.fillWidth: true; enabled: videoCodec.currentText !== "copy" && !root.isAudioOnlyContainer(); placeholderText: "e.g. 4.1"; palette.text: root.themeColors.text || "#e9ece4"; palette.base: root.themeColors.panel2 || "#171b13"; background: Rectangle { radius: 7; color: root.themeColors.panel2 || "#171b13"; border.color: root.themeColors.border || "#252b20" } }
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
-                    Text { text: "Pixel format / bit depth"; color: root.palette.muted || "#8d9582"; font.pixelSize: 10 }
-                    PaletteCombo { id: pixelFormat; Layout.fillWidth: true; enabled: videoCodec.currentText !== "copy" && !root.isAudioOnlyContainer(); model: ["Auto","yuv420p","yuv422p","yuv444p","yuv420p10le","yuv422p10le","yuv444p10le","p010le","rgb24"]; palette.text: root.palette.text || "#e9ece4"; palette.buttonText: root.palette.text || "#e9ece4" }
+                    Text { text: "Pixel format / bit depth"; color: root.themeColors.muted || "#8d9582"; font.pixelSize: 10 }
+                    PaletteCombo { id: pixelFormat; Layout.fillWidth: true; enabled: videoCodec.currentText !== "copy" && !root.isAudioOnlyContainer(); model: ["Auto","yuv420p","yuv422p","yuv444p","yuv420p10le","yuv422p10le","yuv444p10le","p010le","rgb24"]; palette.text: root.themeColors.text || "#e9ece4"; palette.buttonText: root.themeColors.text || "#e9ece4" }
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
-                    Text { text: "Color space"; color: root.palette.muted || "#8d9582"; font.pixelSize: 10 }
-                    PaletteCombo { id: colorSpace; Layout.fillWidth: true; enabled: videoCodec.currentText !== "copy" && !root.isAudioOnlyContainer(); model: ["Auto","bt709","bt2020nc","smpte170m","bt470bg","smpte240m"]; palette.text: root.palette.text || "#e9ece4"; palette.buttonText: root.palette.text || "#e9ece4" }
+                    Text { text: "Color space"; color: root.themeColors.muted || "#8d9582"; font.pixelSize: 10 }
+                    PaletteCombo { id: colorSpace; Layout.fillWidth: true; enabled: videoCodec.currentText !== "copy" && !root.isAudioOnlyContainer(); model: ["Auto","bt709","bt2020nc","smpte170m","bt470bg","smpte240m"]; palette.text: root.themeColors.text || "#e9ece4"; palette.buttonText: root.themeColors.text || "#e9ece4" }
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
-                    Text { text: "Color range"; color: root.palette.muted || "#8d9582"; font.pixelSize: 10 }
-                    PaletteCombo { id: colorRange; Layout.fillWidth: true; enabled: videoCodec.currentText !== "copy" && !root.isAudioOnlyContainer(); model: ["Auto","tv","pc"]; palette.text: root.palette.text || "#e9ece4"; palette.buttonText: root.palette.text || "#e9ece4" }
+                    Text { text: "Color range"; color: root.themeColors.muted || "#8d9582"; font.pixelSize: 10 }
+                    PaletteCombo { id: colorRange; Layout.fillWidth: true; enabled: videoCodec.currentText !== "copy" && !root.isAudioOnlyContainer(); model: ["Auto","tv","pc"]; palette.text: root.themeColors.text || "#e9ece4"; palette.buttonText: root.themeColors.text || "#e9ece4" }
                 }
             }
         }
@@ -705,28 +705,28 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: preservationColumn.implicitHeight + 28
         radius: 12
-        color: root.palette.panel || "#171b13"
-        border.color: root.palette.border || "#252b20"
+        color: root.themeColors.panel || "#171b13"
+        border.color: root.themeColors.border || "#252b20"
         ColumnLayout {
             id: preservationColumn
             anchors.fill: parent
             anchors.margins: 15
             spacing: 9
-            Text { text: "SUBTITLES & METADATA"; color: root.palette.lime || "#c8f24f"; font.pixelSize: 9; font.weight: Font.Bold; font.letterSpacing: 1.1 }
+            Text { text: "SUBTITLES & METADATA"; color: root.themeColors.lime || "#c8f24f"; font.pixelSize: 9; font.weight: Font.Bold; font.letterSpacing: 1.1 }
             GridLayout {
                 Layout.fillWidth: true
                 columns: width < 600 ? 1 : 2
                 columnSpacing: 12
                 rowSpacing: 7
-                CheckBox { id: subtitles; text: "Download available subtitles"; Layout.fillWidth: true; palette.text: root.palette.text || "#e9ece4" }
-                CheckBox { id: automaticCaptions; text: "Include automatic captions"; Layout.fillWidth: true; palette.text: root.palette.text || "#e9ece4" }
-                CheckBox { id: embedSubtitles; text: "Embed subtitles when supported"; Layout.fillWidth: true; palette.text: root.palette.text || "#e9ece4" }
-                CheckBox { id: preserveMetadata; text: "Preserve metadata and chapters"; Layout.fillWidth: true; palette.text: root.palette.text || "#e9ece4" }
-                CheckBox { id: saveThumbnail; text: "Download thumbnail / artwork"; Layout.fillWidth: true; palette.text: root.palette.text || "#e9ece4" }
+                CheckBox { id: subtitles; text: "Download available subtitles"; Layout.fillWidth: true; palette.text: root.themeColors.text || "#e9ece4" }
+                CheckBox { id: automaticCaptions; text: "Include automatic captions"; Layout.fillWidth: true; palette.text: root.themeColors.text || "#e9ece4" }
+                CheckBox { id: embedSubtitles; text: "Embed subtitles when supported"; Layout.fillWidth: true; palette.text: root.themeColors.text || "#e9ece4" }
+                CheckBox { id: preserveMetadata; text: "Preserve metadata and chapters"; Layout.fillWidth: true; palette.text: root.themeColors.text || "#e9ece4" }
+                CheckBox { id: saveThumbnail; text: "Download thumbnail / artwork"; Layout.fillWidth: true; palette.text: root.themeColors.text || "#e9ece4" }
             }
             Text {
                 text: "Auto chooses an available encoder. Hardware encoders require a compatible FFmpeg build and driver. CRF is codec-specific; CBR/VBR require a video bitrate. WebM supports VP8/VP9/AV1 video and Opus/Vorbis audio."
-                color: root.palette.subtle || "#626a59"
+                color: root.themeColors.subtle || "#626a59"
                 font.pixelSize: 9
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
