@@ -168,6 +168,8 @@ def list_encoders(ffmpeg: str) -> list[str]:
 
 
 def _ytdlp_install_command() -> str:
+    if getattr(sys, "frozen", False):
+        return "Rebuild or reinstall the packaged UMS application with yt-dlp included; pip cannot install into a packaged executable."
     return f'"{sys.executable}" -m pip install -U "yt-dlp[default]"'
 
 
