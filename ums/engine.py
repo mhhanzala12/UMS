@@ -216,7 +216,7 @@ def _ytdlp_runtime_status() -> dict:
         note = (
             f"Windows can run yt-dlp at {cli_path}, but UMS cannot import the Python package. "
             f"Install it into this app's Python environment with: "
-            _ytdlp_install_command()
+            + _ytdlp_install_command()
         )
         return {
             "display": label + " · Python package missing",
@@ -230,7 +230,7 @@ def _ytdlp_runtime_status() -> dict:
     note = (
         f"yt-dlp is not importable by this app and no yt-dlp command was found on PATH. "
         f"Install it into this app's Python environment with: "
-        _ytdlp_install_command()
+        + _ytdlp_install_command()
     )
     return {
         "display": "Missing",
