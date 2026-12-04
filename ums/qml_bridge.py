@@ -9,7 +9,10 @@ from __future__ import annotations
 import json
 import logging
 import re
+import time
 import uuid
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from PySide6.QtCore import QObject, QTimer, Signal, Slot, QUrl
@@ -34,6 +37,196 @@ _QUEUE_FIELDS = ("id", "kind", "name", "status", "progress", "detail", "output",
                  "group_id", "group_name", "group_cover", "music_track", "thumbnail",
                  "uploader", "duration", "view_count", "upload_date")
 QUEUE_EMIT_INTERVAL_MS = 150
+
+
+# Provider probes are deliberately lightweight and run only inside the existing
+# diagnostics worker. They report endpoint reachability, not a guarantee that
+# every individual search/download will succeed.
+def _pending_service_rows() -> list[dict]:
+    return [
+        {"id": "deezer", "label": "Deezer", "detail": "Search and links",
+         "state": "checking", "value": "Checking…", "note": ""},
+        {"id": "apple_music", "label": "Apple Music", "detail": "Search and links",
+         "state": "checking", "value": "Checking…", "note": ""},
+        {"id": "soundcloud", "label": "SoundCloud", "detail": "Search and downloads",
+         "state": "checking", "value": "Checking…", "note": ""},
+        {"id": "youtube", "label": "YouTube", "detail": "Downloads",
+         "state": "checking", "value": "Checking…", "note": ""},
+        {"id": "browser_cookies", "label": "Browser cookies", "detail": "Optional sign-in support",
+         "state": "disabled", "value": "Off", "note": ""},
+        {"id": "audio_tools", "label": "Audio tools", "detail": "FFmpeg · FFprobe",
+         "state": "checking", "value": "Checking…", "note": ""},
+    ]
+
+
+def _health_failure(exc: Exception) -> dict:
+    message = str(exc or "").replace("\\n", " ").strip()
+    match = re.search(r"HTTP Error (\\d+)|HTTP (\\d+)", message, re.IGNORECASE)
+    if match:
+        note = "HTTP " + next(group for group in match.groups() if group)
+    elif "timed out" in message.casefold() or "timeout" in message.casefold():
+        note = "Timed out"
+    elif "proxy" in message.casefold():
+        note = "Proxy unavailable"
+    elif "403" in message:
+        note = "Access denied"
+    elif "429" in message:
+        note = "Rate limited"
+    else:
+        note = (message[:54] + "…") if len(message) > 55 else (message or "Request failed")
+    return {"state": "offline", "value": "Unavailable", "latency_ms": None, "note": note}
+
+
+def _http_health_probe(settings: dict, url: str, validator=None,
+                       extra_headers: dict | None = None) -> dict:
+    from urllib.request import ProxyHandler, Request, build_opener
+
+    mode = str(settings.get("connection_mode") or "Automatic").strip().casefold()
+    proxy = str(settings.get("proxy_url") or "").strip()
+    if mode == "direct":
+        opener = build_opener(ProxyHandler({}))
+    elif mode == "proxy":
+        if not proxy:
+            raise RuntimeError("Proxy URL is not configured")
+        opener = build_opener(ProxyHandler({"http": proxy, "https": proxy}))
+    else:
+        opener = build_opener(ProxyHandler())
+
+    headers = {
+        "User-Agent": "Mozilla/5.0 UniversalMediaStudio/1.0",
+        "Accept": "application/json, text/plain, */*",
+    }
+    if extra_headers:
+        headers.update(extra_headers)
+    request = Request(url, headers=headers)
+    started = time.perf_counter()
+    with opener.open(request, timeout=7) as response:
+        code = int(getattr(response, "status", response.getcode()))
+        body = response.read(128 * 1024)
+    if code < 200 or code >= 400:
+        raise RuntimeError(f"HTTP {code}")
+    if validator is not None:
+        payload = json.loads(body.decode("utf-8-sig"))
+        validator(payload)
+    latency = max(0, round((time.perf_counter() - started) * 1000))
+    return {"state": "ready", "value": f"{latency} ms",
+            "latency_ms": latency, "note": ""}
+
+
+def _soundcloud_health_probe(settings: dict) -> dict:
+    import yt_dlp
+
+    mode = str(settings.get("connection_mode") or "Automatic").strip().casefold()
+    proxy = str(settings.get("proxy_url") or "").strip()
+    options = {
+        "quiet": True, "no_warnings": True, "skip_download": True,
+        "extract_flat": "in_playlist", "socket_timeout": 7,
+        "retries": 0, "extractor_retries": 0,
+    }
+    if mode == "direct":
+        options["proxy"] = ""
+    elif mode == "proxy":
+        if not proxy:
+            raise RuntimeError("Proxy URL is not configured")
+        options["proxy"] = proxy
+
+    started = time.perf_counter()
+    with yt_dlp.YoutubeDL(options) as ydl:
+        result = ydl.extract_info("scsearch1:lofi", download=False)
+    if not isinstance(result, dict):
+        raise RuntimeError("SoundCloud search returned no response")
+    latency = max(0, round((time.perf_counter() - started) * 1000))
+    return {"state": "ready", "value": f"{latency} ms",
+            "latency_ms": latency, "note": ""}
+
+
+def _collect_service_health(settings: dict, local_tools: dict) -> dict:
+    def valid_deezer(payload):
+        if not isinstance(payload, dict) or payload.get("error") or not isinstance(payload.get("data"), list):
+            raise RuntimeError("Invalid Deezer catalogue response")
+
+    def valid_apple(payload):
+        if not isinstance(payload, dict) or not isinstance(payload.get("results"), list):
+            raise RuntimeError("Invalid Apple Music catalogue response")
+
+    jobs = {
+        "deezer": lambda: _http_health_probe(
+            settings, "https://api.deezer.com/search?q=daft%20punk&limit=1",
+            valid_deezer,
+            {"Referer": "https://www.deezer.com/", "Origin": "https://www.deezer.com"},
+        ),
+        "apple_music": lambda: _http_health_probe(
+            settings, "https://itunes.apple.com/search?term=daft+punk&entity=song&limit=1",
+            valid_apple,
+        ),
+        "soundcloud": lambda: _soundcloud_health_probe(settings),
+        "youtube": lambda: _http_health_probe(
+            settings, "https://www.youtube.com/generate_204",
+            extra_headers={"Accept": "*/*"},
+        ),
+    }
+    results = {}
+    with ThreadPoolExecutor(max_workers=4, thread_name_prefix="ums-health") as pool:
+        futures = {key: pool.submit(check) for key, check in jobs.items()}
+        for key, future in futures.items():
+            try:
+                results[key] = future.result(timeout=10)
+            except Exception as exc:
+                results[key] = _health_failure(exc)
+
+    details = {
+        "deezer": ("Deezer", "Search and links"),
+        "apple_music": ("Apple Music", "Search and links"),
+        "soundcloud": ("SoundCloud", "Search and downloads"),
+        "youtube": ("YouTube", "Downloads"),
+    }
+    services = []
+    for key in ("deezer", "apple_music", "soundcloud", "youtube"):
+        label, detail = details[key]
+        services.append({"id": key, "label": label, "detail": detail, **results[key]})
+
+    browser = str(settings.get("cookies_browser") or "None").strip()
+    browser_enabled = browser.casefold() not in {"", "none"}
+    services.append({
+        "id": "browser_cookies",
+        "label": "Browser cookies",
+        "detail": f"{browser} selected" if browser_enabled else "Optional sign-in support",
+        "state": "configured" if browser_enabled else "disabled",
+        "value": "On" if browser_enabled else "Off",
+        "latency_ms": None,
+        "note": "",
+    })
+
+    ffmpeg_ready = bool(local_tools.get("ffmpeg"))
+    ffprobe_ready = bool(local_tools.get("ffprobe"))
+    if ffmpeg_ready:
+        audio_detail = "FFmpeg · FFprobe" if ffprobe_ready else "FFmpeg ready · FFprobe optional"
+        audio_state = "ready"
+        audio_value = "Ready"
+    else:
+        audio_detail = "FFmpeg not detected"
+        audio_state = "offline"
+        audio_value = "Missing"
+    services.append({
+        "id": "audio_tools", "label": "Audio tools", "detail": audio_detail,
+        "state": audio_state, "value": audio_value, "latency_ms": None, "note": "",
+    })
+
+    unavailable = sum(1 for key in jobs if results[key]["state"] != "ready")
+    if not ffmpeg_ready:
+        unavailable += 1
+    health_state = "attention" if unavailable else "ready"
+    if unavailable:
+        health_summary = (
+            f"{unavailable} service{'s' if unavailable != 1 else ''} need attention."
+        )
+    else:
+        health_summary = "Everything is reachable."
+    return {
+        "services": services,
+        "health_state": health_state,
+        "health_summary": health_summary,
+    }
 
 
 def _multimedia():
@@ -234,12 +427,18 @@ class AppBridge(QObject):
         self._persist()
 
     def _build_status_summary(self, status: dict) -> str:
+        services = status.get("services")
+        if not isinstance(services, list):
+            services = _pending_service_rows()
         return json.dumps({
             "yt_dlp": status.get("yt_dlp") or "Missing",
             "ffmpeg": status.get("ffmpeg_version") or status.get("ffmpeg") or "Not detected",
             "ffprobe": status.get("ffprobe") or "Not detected",
             "encoders": len(status.get("encoders") or []),
             "music_download": "yt-dlp · no Spotify API credentials required",
+            "health_state": status.get("health_state") or "checking",
+            "health_summary": status.get("health_summary") or "Checking service status…",
+            "services": services,
         })
 
     def status_summary(self):
@@ -255,9 +454,16 @@ class AppBridge(QObject):
     def refresh_status(self, force=False):
         if self._status_worker is not None and self._status_worker.isRunning():
             return
-        ffmpeg = self.settings.get("ffmpeg_path") or None
-        ffprobe = self.settings.get("ffprobe_path") or None
-        worker = FunctionWorker(lambda: tool_status(ffmpeg, ffprobe, refresh=force), self)
+        settings_snapshot = dict(self.settings)
+        ffmpeg = settings_snapshot.get("ffmpeg_path") or None
+        ffprobe = settings_snapshot.get("ffprobe_path") or None
+
+        def collect_diagnostics():
+            local_tools = tool_status(ffmpeg, ffprobe, refresh=force)
+            local_tools.update(_collect_service_health(settings_snapshot, local_tools))
+            return local_tools
+
+        worker = FunctionWorker(collect_diagnostics, self)
         worker.done.connect(self._on_status_ready)
         worker.failed.connect(self._notify)
         worker.finished.connect(self._cleanup_finished_worker)
